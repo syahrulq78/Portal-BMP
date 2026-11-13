@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1f6b3a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Catatan Ibadah Beppa Barugae</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --hijau:#1f6b3a; --hijau-tua:#144a28; --hijau-muda:#e7f3ea;
+  --emas:#e0a526; --emas-muda:#fdf3dc;
+  --latar:#f7f5ef; --kartu:#ffffff; --garis:#e3ded2;
+  --teks:#1d1d1b; --redup:#6d6a62; --merah:#c0392b; --merah-muda:#fdecea;
+  --bayang:0 1px 3px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--latar);color:var(--teks);font-size:15px;min-height:100vh;padding-bottom:84px}
+button,input,select{font:inherit;color:inherit}
+.wadah{max-width:760px;margin:0 auto;padding:0 16px}
+
+/* Kepala */
+header{background:linear-gradient(135deg,var(--hijau-tua),var(--hijau));color:#fff;padding:18px 0 22px;border-bottom:4px solid var(--emas)}
+header .wadah{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:12px;background:var(--emas);display:grid;place-items:center;font-size:24px;flex-shrink:0}
+header h1{font-size:1.15rem;font-weight:800;line-height:1.2}
+header p{font-size:.8rem;opacity:.8;margin-top:2px}
+.status{margin-left:auto;font-size:.7rem;padding:4px 9px;border-radius:20px;background:rgba(255,255,255,.15);white-space:nowrap}
+.status.lokal{background:var(--emas);color:var(--hijau-tua);font-weight:700}
+
+/* Navigasi bawah */
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--garis);display:flex;justify-content:center;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:200px;background:none;border:0;padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.75rem;font-weight:600;color:var(--redup);cursor:pointer}
+nav button .ik{font-size:1.3rem}
+nav button.aktif{color:var(--hijau)}
+nav button.aktif .ik{transform:scale(1.1)}
+
+.halaman{display:none;padding-top:18px}
+.halaman.aktif{display:block}
+h2{font-size:1.05rem;font-weight:800;margin-bottom:10px}
+h3{font-size:.95rem;font-weight:700;margin-bottom:8px}
+.kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:16px;padding:16px;box-shadow:var(--bayang);margin-bottom:14px}
+.label{font-size:.78rem;font-weight:700;color:var(--redup);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;display:block}
+.redup{color:var(--redup);font-size:.85rem}
+
+/* Pilih nama */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--garis);background:#fff;border-radius:999px;padding:7px 14px;font-size:.88rem;font-weight:600;cursor:pointer}
+.chip.pilih{background:var(--hijau);border-color:var(--hijau);color:#fff}
+.chip.sudah::after{content:" ✓";color:var(--emas)}
+.chip.pilih.sudah::after{color:var(--emas-muda)}
+
+.baris{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.input{border:1.5px solid var(--garis);border-radius:10px;padding:9px 12px;background:#fff;min-width:0}
+.input:focus{outline:2px solid var(--hijau);outline-offset:1px}
+
+/* Item ibadah */
+.ibadah{cursor:pointer;user-select:none;display:flex;align-items:center;gap:14px;padding:14px;border:1.5px solid var(--garis);border-radius:14px;margin-bottom:10px;background:#fff;transition:.15s}
+.ibadah.ya{border-color:var(--hijau);background:var(--hijau-muda)}
+.ibadah .ikon{width:46px;height:46px;border-radius:12px;background:var(--emas-muda);display:grid;place-items:center;font-size:1.5rem;flex-shrink:0}
+.ibadah.ya .ikon{background:#fff}
+.ibadah .isi{flex:1;min-width:0}
+.ibadah .nama{font-weight:700}
+.ibadah .ket{font-size:.8rem;color:var(--redup);margin-top:2px}
+.ibadah .detail{display:none;margin-top:8px;align-items:center;gap:8px;font-size:.85rem}
+.ibadah.ya .detail{display:flex}
+.ibadah .detail .input{width:80px;padding:6px 8px}
+.saklar{position:relative;width:52px;height:30px;flex-shrink:0}
+.saklar input{opacity:0;width:0;height:0;pointer-events:none}
+.saklar span{pointer-events:none;position:absolute;inset:0;background:#d6d2c6;border-radius:30px;cursor:pointer;transition:.2s}
+.saklar span::before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.saklar input:checked+span{background:var(--hijau)}
+.saklar input:checked+span::before{transform:translateX(22px)}
+
+.tombol{border:0;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.tombol.utama{background:var(--hijau);color:#fff;width:100%;font-size:1rem;padding:14px}
+.tombol.utama:disabled{opacity:.5;cursor:not-allowed}
+.tombol.kedua{background:#fff;border:1.5px solid var(--garis)}
+.tombol.kecil{padding:7px 12px;font-size:.82rem;border-radius:9px}
+.tombol.bahaya{background:var(--merah-muda);color:var(--merah)}
+
+.statistik{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--emas-muda);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.4rem;font-weight:800;color:var(--hijau-tua)}
+.stat small{font-size:.72rem;color:var(--redup);font-weight:600}
+
+/* Tabs kecil */
+.segmen{display:flex;background:#ece8dc;border-radius:12px;padding:4px;margin-bottom:14px}
+.segmen button{flex:1;border:0;background:none;padding:9px;border-radius:9px;font-weight:700;font-size:.88rem;cursor:pointer;color:var(--redup)}
+.segmen button.aktif{background:#fff;color:var(--hijau);box-shadow:var(--bayang)}
+
+/* Tabel */
+.gulir{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:9px 8px;text-align:center;border-bottom:1px solid var(--garis);white-space:nowrap}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.4px;color:var(--redup);font-weight:700}
+td:first-child,th:first-child{text-align:left}
+.cek{color:var(--hijau);font-weight:800}
+.kosong{color:#c9c4b6}
+.bar{height:8px;background:#ece8dc;border-radius:8px;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--hijau);border-radius:8px}
+.pct{font-weight:700;font-size:.8rem}
+
+.daftar-peg{list-style:none}
+.daftar-peg li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--garis)}
+.daftar-peg li span{flex:1;font-weight:600}
+
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--hijau-tua);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:.9rem;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
+.toast.tampil{opacity:1;transform:translateX(-50%) translateY(0)}
+.kunci{text-align:center;padding:24px 16px}
+.kunci .input{width:160px;text-align:center;font-size:1.3rem;letter-spacing:6px;margin:12px 0}
+.ayat{background:var(--emas-muda);border-left:4px solid var(--emas);border-radius:10px;padding:12px 14px;font-size:.85rem;color:#5c4a1c;margin-bottom:14px}
+.ayat em{display:block;margin-top:4px;font-size:.75rem;font-style:normal;font-weight:700}
+textarea.input{width:100%;min-height:120px;font-family:monospace;font-size:.78rem}
+
+@media print{
+  header,nav,.no-print{display:none!important}
+  body{padding:0;background:#fff}
+  .halaman{display:none!important}
+  #hal-rekap{display:block!important}
+  .kartu{box-shadow:none;border:0}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wadah">
+    <div class="logo">🕌</div>
+    <div>
+      <h1>Catatan Ibadah Harian</h1>
+      <p>Pegawai Beppa Barugae</p>
+    </div>
+    <span class="status" id="status">Menyambung…</span>
+  </div>
+</header>
+
+<main class="wadah">
+
+  <!-- ═════════ CATAT ═════════ -->
+  <section class="halaman aktif" id="hal-catat">
+    <div class="ayat" id="ayat"></div>
+
+    <div class="kartu">
+      <span class="label">1. Pilih nama Anda</span>
+      <div class="chips" id="chipNama"></div>
+    </div>
+
+    <div class="kartu">
+      <div class="baris" style="justify-content:space-between;margin-bottom:12px">
+        <span class="label" style="margin:0">2. Isi catatan</span>
+        <input type="date" class="input" id="tglCatat">
+      </div>
+
+      <div class="ibadah" id="it-tilawah">
+        <div class="ikon">📖</div>
+        <div class="isi">
+          <div class="nama">Tilawah Al-Qur'an</div>
+          <div class="ket">Membaca Al-Qur'an hari ini</div>
+          <div class="detail">
+            <input type="number" min="1" max="604" class="input" id="halTilawah" placeholder="0" inputmode="numeric">
+            <span>halaman</span>
+          </div>
+        </div>
+        <div class="saklar"><input type="checkbox" id="cbTilawah"><span></span></div>
+      </div>
+
+      <div class="ibadah" id="it-duha">
+        <div class="ikon">☀️</div>
+        <div class="isi">
+          <div class="nama">Salat Duha</div>
+          <div class="ket">Dikerjakan pagi hingga menjelang zuhur</div>
+          <div class="detail">
+            <select class="input" id="rakaatDuha">
+              <option value="2">2</option><option value="4">4</option>
+              <option value="6">6</option><option value="8">8</option><option value="12">12</option>
+            </select>
+            <span>rakaat</span>
+          </div>
+        </div>
+        <div class="saklar"><input type="checkbox" id="cbDuha"><span></span></div>
+      </div>
+
+      <div class="ibadah" id="it-zikir">
+        <div class="ikon">📿</div>
+        <div class="isi">
+          <div class="nama">Zikir Pagi</div>
+          <div class="ket">Al-ma'tsurat / zikir pagi sesuai sunah</div>
+        </div>
+        <div class="saklar"><input type="checkbox" id="cbZikir"><span></span></div>
+      </div>
+
+      <button class="tombol utama" id="btnSimpan" disabled>Pilih nama dulu</button>
+      <p class="redup" id="infoSimpan" style="text-align:center;margin-top:8px"></p>
+    </div>
+
+    <div class="kartu" id="kartuSaya" style="display:none">
+      <h3 id="judulSaya">Bulan ini</h3>
+      <div class="statistik">
+        <div class="stat"><b id="sTilawah">0</b><small>hari tilawah</small></div>
+        <div class="stat"><b id="sDuha">0</b><small>hari duha</small></div>
+        <div class="stat"><b id="sZikir">0</b><small>hari zikir</small></div>
+      </div>
+      <p class="redup" id="sRuntun" style="margin-top:10px;text-align:center"></p>
+    </div>
+  </section>
+
+  <!-- ═════════ REKAP ═════════ -->
+  <section class="halaman" id="hal-rekap">
+    <div class="segmen no-print">
+      <button class="aktif" data-rekap="harian">Harian</button>
+      <button data-rekap="bulanan">Bulanan</button>
+    </div>
+
+    <div id="rekapHarian">
+      <div class="kartu">
+        <div class="baris no-print" style="justify-content:space-between;margin-bottom:12px">
+          <h2 style="margin:0">Rekap Harian</h2>
+          <input type="date" class="input" id="tglRekap">
+        </div>
+        <p class="redup" id="ringkasHarian" style="margin-bottom:10px"></p>
+        <div class="gulir"><table id="tabelHarian"></table></div>
+      </div>
+    </div>
+
+    <div id="rekapBulanan" style="display:none">
+      <div class="kartu">
+        <div class="baris no-print" style="justify-content:space-between;margin-bottom:12px">
+          <h2 style="margin:0">Rekap Bulanan</h2>
+          <input type="month" class="input" id="blnRekap">
+        </div>
+        <p class="redup" id="ringkasBulanan" style="margin-bottom:10px"></p>
+        <div class="gulir"><table id="tabelBulanan"></table></div>
+        <div class="baris no-print" style="margin-top:14px">
+          <button class="tombol kedua kecil" id="btnCsv">⬇ Unduh CSV</button>
+          <button class="tombol kedua kecil" onclick="window.print()">🖨 Cetak / PDF</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ ATUR ═════════ -->
+  <section class="halaman" id="hal-atur">
+    <div class="kartu kunci" id="kunciAdmin">
+      <div style="font-size:2rem">🔒</div>
+      <h3 style="margin-top:6px">Khusus Admin</h3>
+      <p class="redup">Masukkan PIN untuk mengelola daftar pegawai.</p>
+      <input type="password" class="input" id="inPin" maxlength="8" inputmode="numeric"><br>
+      <button class="tombol utama" style="max-width:200px" id="btnBuka">Buka</button>
+      <p class="redup" id="galatPin" style="color:var(--merah);margin-top:8px"></p>
+    </div>
+
+    <div id="isiAdmin" style="display:none">
+      <div class="kartu">
+        <h3>Daftar Pegawai</h3>
+        <div class="baris" style="margin-bottom:6px">
+          <input class="input" id="inNama" placeholder="Nama pegawai baru" style="flex:1">
+          <button class="tombol utama" style="width:auto;padding:10px 16px" id="btnTambah">+ Tambah</button>
+        </div>
+        <ul class="daftar-peg" id="daftarPeg"></ul>
+      </div>
+
+      <div class="kartu">
+        <h3>Ganti PIN Admin</h3>
+        <div class="baris">
+          <input type="password" class="input" id="inPinBaru" placeholder="PIN baru (min. 4 angka)" inputmode="numeric" style="flex:1">
+          <button class="tombol kedua" id="btnPin">Simpan</button>
+        </div>
+      </div>
+
+      <div class="kartu">
+        <h3>Koneksi Database (Firebase)</h3>
+        <p class="redup" style="margin-bottom:8px">Kosongkan untuk memakai database bawaan. Tempel <code>firebaseConfig</code> jika ingin memakai proyek sendiri.</p>
+        <textarea class="input" id="inKonfig" placeholder='{ "apiKey":"...", "databaseURL":"...", ... }'></textarea>
+        <div class="baris" style="margin-top:8px">
+          <button class="tombol kedua kecil" id="btnKonfig">Simpan konfigurasi</button>
+          <button class="tombol bahaya kecil" id="btnResetKonfig">Kembali ke bawaan</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="aktif" data-hal="catat"><span class="ik">✍️</span>Catat</button>
+  <button data-hal="rekap"><span class="ik">📊</span>Rekap</button>
+  <button data-hal="atur"><span class="ik">⚙️</span>Atur</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+/* ═══════════════════ KONFIGURASI ═══════════════════ */
+const KONFIG_BAWAAN = {
+  apiKey: "AIzaSyCU866mYh7-mvJztUvt0usHgDVhME_5wh0",
+  authDomain: "kuis-tarbiah.firebaseapp.com",
+  databaseURL: "https://kuis-tarbiah-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "kuis-tarbiah",
+  storageBucket: "kuis-tarbiah.firebasestorage.app",
+  messagingSenderId: "824795207277",
+  appId: "1:824795207277:web:ibadahbeppa"
+};
+const JALUR = "ibadahBeppa/";          // path terpisah dari kuis
+const PIN_BAWAAN = "1234";             // segera ganti di menu Atur
+const MUNDUR_MAKS = 6;                 // pegawai boleh mengisi hingga 6 hari ke belakang
+const PEGAWAI_AWAL = ["Lathifah","Uswah","Alfi","Nisa","Amel","Maryam","Mala","Ahmad","Eki","Ummi","Rukana"];
+const IBADAH = [
+  {k:"tilawah", n:"Tilawah", ik:"📖"},
+  {k:"duha",    n:"Salat Duha", ik:"☀️"},
+  {k:"zikir",   n:"Zikir Pagi", ik:"📿"}
+];
+const AYAT = [
+  ["Sesungguhnya hanya orang-orang yang bersabarlah yang dicukupkan pahala mereka tanpa batas.","QS Az-Zumar: 10"],
+  ["Amalan yang paling dicintai Allah adalah yang paling kontinu walaupun sedikit.","HR Bukhari dan Muslim"],
+  ["Ingatlah, hanya dengan mengingat Allah hati menjadi tenteram.","QS Ar-Ra'd: 28"],
+  ["Bacalah Al-Qur'an, karena ia akan datang pada hari kiamat sebagai pemberi syafaat bagi pembacanya.","HR Muslim"],
+  ["Setiap pagi, setiap ruas tulang kalian wajib bersedekah… dan semua itu tercukupi dengan dua rakaat salat duha.","HR Muslim"]
+];
+
+/* ═══════════════════ PENYIMPANAN ═══════════════════
+   Firebase Realtime Database; otomatis jatuh ke mode lokal (localStorage)
+   bila Firebase tidak bisa dimuat, atau bila URL diberi ?lokal=1          */
+const Store = (()=>{
+  let db=null, mode="lokal";
+  const KUNCI_LOKAL="ibadahBeppa_lokal";
+  const pendengar=[];
+  const pohon=()=>{ try{return JSON.parse(localStorage.getItem(KUNCI_LOKAL))||{};}catch(e){return {};} };
+  const ambilJalur=(o,p)=>p.split("/").filter(Boolean).reduce((a,k)=>a==null?a:a[k],o);
+  function tulisJalur(p,v){
+    const o=pohon(), ks=p.split("/").filter(Boolean); let a=o;
+    ks.slice(0,-1).forEach(k=>{ if(typeof a[k]!=="object"||a[k]==null)a[k]={}; a=a[k]; });
+    if(v==null) delete a[ks[ks.length-1]]; else a[ks[ks.length-1]]=v;
+    try{localStorage.setItem(KUNCI_LOKAL,JSON.stringify(o));}catch(e){}
+    pendengar.forEach(l=>{ if(p.startsWith(l.p)||l.p.startsWith(p)) l.cb(ambilJalur(pohon(),l.p)); });
+  }
+  function ambilKonfig(){
+    try{ const s=localStorage.getItem("ibadahBeppa_konfig"); if(s){const k=JSON.parse(s); if(k&&k.apiKey&&k.databaseURL)return k;} }catch(e){}
+    return KONFIG_BAWAAN;
+  }
+  function init(){
+    if(new URLSearchParams(location.search).has("lokal") || typeof firebase==="undefined") return "lokal";
+    try{ firebase.initializeApp(ambilKonfig()); db=firebase.database(); mode="firebase"; }
+    catch(e){ console.warn(e); mode="lokal"; }
+    return mode;
+  }
+  return {
+    init, get mode(){return mode;},
+    async get(p){ if(db){ const s=await db.ref(JALUR+p).get(); return s.val(); } return ambilJalur(pohon(),p); },
+    async set(p,v){ if(db) return db.ref(JALUR+p).set(v); tulisJalur(p,v); },
+    async rentang(p,awal,akhir){
+      if(db){ const s=await db.ref(JALUR+p).orderByKey().startAt(awal).endAt(akhir).get(); return s.val()||{}; }
+      const o=ambilJalur(pohon(),p)||{}, h={};
+      Object.keys(o).forEach(k=>{ if(k>=awal&&k<=akhir) h[k]=o[k]; }); return h;
+    },
+    on(p,cb){
+      if(db){ const r=db.ref(JALUR+p), f=s=>cb(s.val()); r.on("value",f); return ()=>r.off("value",f); }
+      const l={p,cb}; pendengar.push(l); cb(ambilJalur(pohon(),p));
+      return ()=>{ const i=pendengar.indexOf(l); if(i>=0)pendengar.splice(i,1); };
+    },
+    simpanKonfig(k){ localStorage.setItem("ibadahBeppa_konfig",JSON.stringify(k)); },
+    resetKonfig(){ localStorage.removeItem("ibadahBeppa_konfig"); }
+  };
+})();
+
+/* ═══════════════════ UTILITAS ═══════════════════ */
+const el=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+const kunciTgl=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const hariIni=()=>kunciTgl(new Date());
+const keTanggal=s=>{ const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
+const HARI=["Ahad","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+const BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const formatTgl=s=>{ const d=keTanggal(s); return `${HARI[d.getDay()]}, ${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`; };
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const idDariNama=n=>n.trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||("p"+Date.now());
+function toast(t){ const x=el("toast"); x.textContent=t; x.classList.add("tampil"); clearTimeout(toast.t); toast.t=setTimeout(()=>x.classList.remove("tampil"),2400); }
+const urutPegawai=()=>Object.entries(pegawai).filter(([,v])=>v&&v.aktif!==false).sort((a,b)=>a[1].nama.localeCompare(b[1].nama,"id"));
+
+/* ═══════════════════ STATE ═══════════════════ */
+let pegawai={};                       // {id:{nama,aktif}}
+let saya=null;                        // id pegawai terpilih
+let catatanHariTerpilih={};           // {pegawaiId: rekaman} untuk tglCatat
+let lepasCatatan=null;
+try{ saya=localStorage.getItem("ibadahBeppa_saya"); }catch(e){}
+
+/* ═══════════════════ NAVIGASI ═══════════════════ */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("aktif",x===b));
+  document.querySelectorAll(".halaman").forEach(h=>h.classList.toggle("aktif",h.id==="hal-"+b.dataset.hal));
+  if(b.dataset.hal==="rekap") muatRekap();
+  window.scrollTo(0,0);
+});
+document.querySelectorAll("[data-rekap]").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("[data-rekap]").forEach(x=>x.classList.toggle("aktif",x===b));
+  el("rekapHarian").style.display=b.dataset.rekap==="harian"?"":"none";
+  el("rekapBulanan").style.display=b.dataset.rekap==="bulanan"?"":"none";
+  muatRekap();
+});
+
+/* ═══════════════════ HALAMAN CATAT ═══════════════════ */
+function renderChip(){
+  const daftar=urutPegawai();
+  el("chipNama").innerHTML = daftar.length
+    ? daftar.map(([id,p])=>`<button class="chip${id===saya?" pilih":""}${catatanHariTerpilih[id]?" sudah":""}" data-id="${esc(id)}">${esc(p.nama)}</button>`).join("")
+    : `<span class="redup">Belum ada pegawai. Admin dapat menambahkannya di menu Atur.</span>`;
+  el("chipNama").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
+    saya=c.dataset.id; try{localStorage.setItem("ibadahBeppa_saya",saya);}catch(e){}
+    renderChip(); isiForm(); muatStatSaya();
+  });
+  if(saya && !pegawai[saya]) saya=null;
+  const b=el("btnSimpan");
+  b.disabled=!saya; b.textContent=saya?"Simpan Catatan":"Pilih nama dulu";
+}
+
+function aturTglCatat(){
+  const t=el("tglCatat"), d=new Date(); t.max=kunciTgl(d);
+  d.setDate(d.getDate()-MUNDUR_MAKS); t.min=kunciTgl(d);
+  if(!t.value) t.value=hariIni();
+}
+
+function pantauCatatanTgl(){
+  if(lepasCatatan) lepasCatatan();
+  lepasCatatan=Store.on("catatan/"+el("tglCatat").value, v=>{
+    catatanHariTerpilih=v||{}; renderChip(); isiForm();
+  });
+}
+
+function setItem(k,ya){ el("it-"+k).classList.toggle("ya",ya); }
+function isiForm(){
+  const r=(saya&&catatanHariTerpilih[saya])||{};
+  el("cbTilawah").checked=!!r.tilawah; el("halTilawah").value=r.tilawah&&r.tilawah.hal||"";
+  el("cbDuha").checked=!!r.duha; el("rakaatDuha").value=(r.duha&&r.duha.rakaat)||"2";
+  el("cbZikir").checked=!!r.zikir;
+  IBADAH.forEach(i=>setItem(i.k, el("cb"+i.k[0].toUpperCase()+i.k.slice(1)).checked));
+  el("infoSimpan").textContent = r.ts ? "Terakhir disimpan "+new Date(r.ts).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).replace(":",".") : "";
+}
+["Tilawah","Duha","Zikir"].forEach(n=>el("it-"+n.toLowerCase()).addEventListener("click",e=>{
+  if(e.target.closest(".detail")) return;          // klik di isian halaman/rakaat
+  const cb=el("cb"+n); cb.checked=!cb.checked; cb.dispatchEvent(new Event("change"));
+}));
+["Tilawah","Duha","Zikir"].forEach(n=>el("cb"+n).addEventListener("change",e=>{
+  setItem(n.toLowerCase(),e.target.checked);
+  if(n==="Tilawah"&&e.target.checked) setTimeout(()=>el("halTilawah").focus(),50);
+}));
+
+el("tglCatat").onchange=()=>{
+  const t=el("tglCatat");
+  if(t.value>t.max) t.value=t.max; if(t.value<t.min) t.value=t.min;
+  pantauCatatanTgl();
+};
+
+el("btnSimpan").onclick=async()=>{
+  if(!saya) return;
+  const tgl=el("tglCatat").value;
+  const r={ts:Date.now()};
+  if(el("cbTilawah").checked){ r.tilawah={hal:Math.max(0,parseInt(el("halTilawah").value)||0)}; }
+  if(el("cbDuha").checked){ r.duha={rakaat:parseInt(el("rakaatDuha").value)||2}; }
+  if(el("cbZikir").checked){ r.zikir=true; }
+  const b=el("btnSimpan"); b.disabled=true; b.textContent="Menyimpan…";
+  try{
+    await Store.set(`catatan/${tgl}/${saya}`, r);
+    const n=["tilawah","duha","zikir"].filter(k=>r[k]).length;
+    toast(n===3?"Masyaallah, lengkap hari ini! ✨":n?`Tersimpan (${n}/3). Semangat!`:"Tersimpan.");
+    muatStatSaya();
+  }catch(e){ alert("Gagal menyimpan: "+e.message); }
+  b.disabled=false; b.textContent="Simpan Catatan";
+};
+
+async function muatStatSaya(){
+  if(!saya){ el("kartuSaya").style.display="none"; return; }
+  const d=new Date(), awal=`${d.getFullYear()}-${pad(d.getMonth()+1)}-01`;
+  const mundur=new Date(); mundur.setDate(mundur.getDate()-60);
+  const data=await Store.rentang("catatan", kunciTgl(mundur<keTanggal(awal)?mundur:keTanggal(awal)), hariIni());
+  let t=0,du=0,z=0;
+  Object.entries(data).forEach(([tgl,isi])=>{ if(tgl<awal) return; const r=isi&&isi[saya]; if(!r) return; if(r.tilawah)t++; if(r.duha)du++; if(r.zikir)z++; });
+  // runtun: hari berturut-turut (ke belakang dari hari ini/kemarin) dengan minimal satu amalan
+  let runtun=0; const c=new Date();
+  const ada=k=>{ const r=data[k]&&data[k][saya]; return r&&(r.tilawah||r.duha||r.zikir); };
+  if(!ada(kunciTgl(c))) c.setDate(c.getDate()-1);
+  while(ada(kunciTgl(c))){ runtun++; c.setDate(c.getDate()-1); }
+  el("judulSaya").textContent=`${pegawai[saya]?.nama||""} · ${BULAN[d.getMonth()]} ${d.getFullYear()}`;
+  el("sTilawah").textContent=t; el("sDuha").textContent=du; el("sZikir").textContent=z;
+  el("sRuntun").textContent= runtun ? `🔥 Runtun ${runtun} hari berturut-turut` : "Mulai runtun hari ini 💪";
+  el("kartuSaya").style.display="";
+}
+
+/* ═══════════════════ REKAP ═══════════════════ */
+function muatRekap(){
+  if(el("rekapHarian").style.display!=="none") rekapHarian(); else rekapBulanan();
+}
+async function rekapHarian(){
+  const tgl=el("tglRekap").value, data=(await Store.get("catatan/"+tgl))||{};
+  const daftar=urutPegawai(); let lengkap=0, isi=0;
+  const cel=v=>v?`<span class="cek">✓</span>`:`<span class="kosong">–</span>`;
+  const baris=daftar.map(([id,p])=>{
+    const r=data[id]||{}; const n=["tilawah","duha","zikir"].filter(k=>r[k]).length;
+    if(n) isi++; if(n===3) lengkap++;
+    return `<tr><td>${esc(p.nama)}</td>
+      <td>${r.tilawah?`<span class="cek">✓</span> <small class="redup">${r.tilawah.hal||"?"} hlm</small>`:cel(0)}</td>
+      <td>${r.duha?`<span class="cek">✓</span> <small class="redup">${r.duha.rakaat} rkt</small>`:cel(0)}</td>
+      <td>${cel(r.zikir)}</td><td class="pct">${n}/3</td></tr>`;
+  }).join("");
+  const jml=k=>daftar.filter(([id])=>data[id]&&data[id][k]).length;
+  el("tabelHarian").innerHTML=`<thead><tr><th>Nama</th><th>📖 Tilawah</th><th>☀️ Duha</th><th>📿 Zikir</th><th>Skor</th></tr></thead>
+    <tbody>${baris||`<tr><td colspan="5" class="redup">Belum ada pegawai.</td></tr>`}</tbody>
+    <tfoot><tr><th>Jumlah</th><th>${jml("tilawah")}</th><th>${jml("duha")}</th><th>${jml("zikir")}</th><th></th></tr></tfoot>`;
+  el("ringkasHarian").textContent=`${formatTgl(tgl)} · ${isi} dari ${daftar.length} pegawai mengisi, ${lengkap} lengkap 3/3.`;
+}
+
+let dataBulananTerakhir=null;
+async function rekapBulanan(){
+  const [y,m]=el("blnRekap").value.split("-").map(Number);
+  const jmlHari=new Date(y,m,0).getDate();
+  const awal=`${y}-${pad(m)}-01`, akhir=`${y}-${pad(m)}-${pad(jmlHari)}`;
+  const hi=hariIni();
+  const hariBerjalan = hi<awal ? 0 : hi>akhir ? jmlHari : keTanggal(hi).getDate();
+  const data=await Store.rentang("catatan",awal,akhir);
+  const daftar=urutPegawai();
+  const hasil=daftar.map(([id,p])=>{
+    let t=0,hal=0,du=0,z=0;
+    Object.values(data).forEach(isi=>{ const r=isi&&isi[id]; if(!r) return;
+      if(r.tilawah){t++; hal+=r.tilawah.hal||0;} if(r.duha)du++; if(r.zikir)z++; });
+    const pct=hariBerjalan?Math.round((t+du+z)/(hariBerjalan*3)*100):0;
+    return {nama:p.nama,t,hal,du,z,pct};
+  }).sort((a,b)=>b.pct-a.pct||a.nama.localeCompare(b.nama,"id"));
+  dataBulananTerakhir={hasil,y,m,hariBerjalan};
+  el("tabelBulanan").innerHTML=`<thead><tr><th>Nama</th><th>📖 Tilawah</th><th>Hlm</th><th>☀️ Duha</th><th>📿 Zikir</th><th>Konsistensi</th></tr></thead><tbody>${
+    hasil.map(h=>`<tr><td>${esc(h.nama)}</td><td>${h.t}</td><td>${h.hal}</td><td>${h.du}</td><td>${h.z}</td>
+      <td><div class="baris" style="gap:6px;flex-wrap:nowrap"><div class="bar" style="flex:1"><i style="width:${h.pct}%"></i></div><span class="pct">${h.pct}%</span></div></td></tr>`).join("")
+    || `<tr><td colspan="6" class="redup">Belum ada pegawai.</td></tr>`}</tbody>`;
+  el("ringkasBulanan").textContent=`${BULAN[m-1]} ${y} · dihitung dari ${hariBerjalan} hari. Angka = jumlah hari amalan dikerjakan. Konsistensi = total amalan ÷ (hari × 3).`;
+}
+
+el("btnCsv").onclick=()=>{
+  if(!dataBulananTerakhir) return;
+  const {hasil,y,m,hariBerjalan}=dataBulananTerakhir;
+  const q=s=>`"${String(s).replace(/"/g,'""')}"`;
+  const csv=[["Nama","Hari Tilawah","Total Halaman","Hari Salat Duha","Hari Zikir Pagi","Hari Dihitung","Konsistensi (%)"].map(q).join(","),
+    ...hasil.map(h=>[h.nama,h.t,h.hal,h.du,h.z,hariBerjalan,h.pct].map(q).join(","))].join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv;charset=utf-8"}));
+  a.download=`rekap-ibadah-beppa-${y}-${pad(m)}.csv`; a.click();
+};
+el("tglRekap").onchange=rekapHarian;
+el("blnRekap").onchange=rekapBulanan;
+
+/* ═══════════════════ ADMIN ═══════════════════ */
+el("btnBuka").onclick=async()=>{
+  const pin=(await Store.get("pengaturan/pin"))||PIN_BAWAAN;
+  if(el("inPin").value===String(pin)){
+    el("kunciAdmin").style.display="none"; el("isiAdmin").style.display="";
+    try{ el("inKonfig").value=localStorage.getItem("ibadahBeppa_konfig")||""; }catch(e){}
+    renderAdmin();
+  } else el("galatPin").textContent="PIN salah.";
+};
+el("inPin").onkeydown=e=>{ if(e.key==="Enter") el("btnBuka").click(); };
+
+function renderAdmin(){
+  const daftar=urutPegawai();
+  el("daftarPeg").innerHTML=daftar.map(([id,p])=>`<li><span>${esc(p.nama)}</span><button class="tombol bahaya kecil" data-hapus="${esc(id)}">Hapus</button></li>`).join("")
+    || `<li class="redup">Belum ada pegawai.</li>`;
+  el("daftarPeg").querySelectorAll("[data-hapus]").forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.hapus;
+    if(!confirm(`Hapus ${pegawai[id].nama} dari daftar? Catatan lamanya tetap tersimpan.`)) return;
+    await Store.set(`pegawai/${id}/aktif`, false);
+  });
+}
+el("btnTambah").onclick=async()=>{
+  const nama=el("inNama").value.trim(); if(!nama) return;
+  let id=idDariNama(nama);
+  if(pegawai[id]&&pegawai[id].aktif!==false){ toast("Nama sudah ada."); return; }
+  await Store.set("pegawai/"+id,{nama,aktif:true});
+  el("inNama").value=""; toast(nama+" ditambahkan.");
+};
+el("inNama").onkeydown=e=>{ if(e.key==="Enter") el("btnTambah").click(); };
+el("btnPin").onclick=async()=>{
+  const p=el("inPinBaru").value.trim();
+  if(!/^\d{4,8}$/.test(p)){ toast("PIN harus 4–8 angka."); return; }
+  await Store.set("pengaturan/pin",p); el("inPinBaru").value=""; toast("PIN diperbarui.");
+};
+el("btnKonfig").onclick=()=>{
+  try{
+    const t=el("inKonfig").value, a=t.indexOf("{"), b=t.lastIndexOf("}");
+    const k=JSON.parse(t.slice(a,b+1).replace(/(\w+)\s*:/g,'"$1":').replace(/""/g,'"').replace(/'/g,'"'));
+    if(!k.apiKey||!k.databaseURL) throw new Error("apiKey / databaseURL tidak lengkap");
+    Store.simpanKonfig(k); toast("Tersimpan. Memuat ulang…"); setTimeout(()=>location.reload(),900);
+  }catch(e){ alert("Format salah: "+e.message); }
+};
+el("btnResetKonfig").onclick=()=>{ Store.resetKonfig(); toast("Kembali ke bawaan. Memuat ulang…"); setTimeout(()=>location.reload(),900); };
+
+/* ═══════════════════ MULAI ═══════════════════ */
+(function mulai(){
+  const mode=Store.init();
+  const st=el("status");
+  if(mode==="lokal"){ st.textContent="Mode lokal"; st.classList.add("lokal"); st.title="Data hanya tersimpan di perangkat ini"; }
+  else st.textContent="● Daring";
+
+  const a=AYAT[Math.floor(Date.now()/864e5)%AYAT.length];
+  el("ayat").innerHTML=`“${esc(a[0])}”<em>${esc(a[1])}</em>`;
+
+  aturTglCatat();
+  el("tglRekap").value=hariIni(); el("tglRekap").max=hariIni();
+  el("blnRekap").value=hariIni().slice(0,7);
+
+  let pertama=true;
+  Store.on("pegawai", async v=>{
+    if(pertama && v==null){                // isi daftar awal sekali saja
+      pertama=false;
+      const awal={}; PEGAWAI_AWAL.forEach(n=>awal[idDariNama(n)]={nama:n,aktif:true});
+      await Store.set("pegawai",awal); return;
+    }
+    pertama=false; pegawai=v||{};
+    renderChip(); muatStatSaya();
+    if(el("isiAdmin").style.display!=="none") renderAdmin();
+    if(el("hal-rekap").classList.contains("aktif")) muatRekap();
+  });
+  pantauCatatanTgl();
+})();
+</script>
+</body>
+</html>
