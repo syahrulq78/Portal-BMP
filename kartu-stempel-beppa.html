@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#b8071c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Kartu Stempel Beppa Barugae</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --merah:#c8102e; --merah2:#9c0b22; --emas:#ffc928; --emas2:#f5a700;
+  --krem:#fff8ee; --kertas:#ffffff; --tinta:#2a1712; --abu:#7a6a62; --garis:#eadccd;
+  --hijau:#1f9d55; --hijau-bg:#e7f6ed; --kuning-bg:#fff3d1;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--krem);color:var(--tinta);min-height:100vh;font-size:15px;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+.hide{display:none!important}
+.wrap{max-width:480px;margin:0 auto;padding:16px 16px 40px}
+.wrap.lebar{max-width:860px}
+
+/* top bar */
+.bar{background:var(--merah);color:#fff;position:sticky;top:0;z-index:20}
+.bar .in{max-width:860px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--emas);color:var(--merah2);display:grid;place-items:center;font-weight:800;font-size:18px;flex-shrink:0}
+.bar .judul{font-weight:800;font-size:16px;line-height:1.1}
+.bar .sub{font-size:11px;opacity:.8}
+.bar .kanan{margin-left:auto;display:flex;gap:6px}
+.tab{background:rgba(255,255,255,.14);border:0;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;color:#fff}
+.tab.aktif{background:#fff;color:var(--merah)}
+
+/* generic */
+.kartu{background:var(--kertas);border-radius:18px;box-shadow:0 1px 0 var(--garis),0 8px 24px rgba(80,30,10,.06);padding:18px;margin-top:14px}
+h2{font-size:20px;font-weight:800;color:var(--merah)}
+.ket{color:var(--abu);font-size:13px;margin-top:2px}
+label{display:block;font-size:12px;font-weight:700;margin:14px 0 6px}
+.inp{width:100%;border:1.5px solid var(--garis);border-radius:12px;padding:12px 14px;background:#fff;outline:none}
+.inp:focus{border-color:var(--merah)}
+.btn{text-decoration:none;color:inherit;text-align:center;border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.utama{background:var(--merah);color:#fff}
+.btn.emas{background:var(--emas);color:var(--merah2)}
+.btn.garis{background:#fff;border:1.5px solid var(--garis)}
+.btn.hijau{background:var(--hijau);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.penuh{width:100%}
+.baris{display:flex;gap:8px;align-items:center}
+.baris>*{flex:1}
+.info{background:var(--kuning-bg);border-radius:12px;padding:12px 14px;font-size:13px;margin-top:12px}
+.info.ok{background:var(--hijau-bg);color:#145c33}
+.galat{color:var(--merah);font-size:13px;margin-top:8px;min-height:1em}
+.pusat{text-align:center}
+.kecil{font-size:12px;color:var(--abu)}
+
+/* stamp card (customer) */
+.kp{border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 12px 30px rgba(120,20,10,.12);margin-top:6px}
+.kp-head{background:var(--emas);padding:16px 18px;display:flex;align-items:center;gap:12px}
+.kp-head .logo{background:#fff;width:42px;height:42px;font-size:20px}
+.kp-head b{display:block;font-size:17px;color:var(--merah2)}
+.kp-head span{font-size:12px;color:#7a4b00}
+.kp-body{padding:18px}
+.halo{font-size:13px;color:var(--abu)}
+.jumlah{font-size:22px;font-weight:800;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0}
+.st{aspect-ratio:1;border-radius:50%;border:2px dashed #e3d2bf;display:grid;place-items:center;font-size:12px;color:#b9a593;font-weight:700}
+.st.isi{background:var(--emas);border:0;color:var(--merah2);animation:pop .35s ease}
+.st.hadiah{border-style:solid;border-color:var(--merah);color:var(--merah)}
+.st.hadiah.isi{background:var(--merah);color:#fff}
+.st svg{width:55%;height:55%}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.hadiah-tx{display:flex;gap:8px;align-items:center;font-size:13px;border-top:1px solid var(--garis);padding-top:12px}
+.qrbox{display:flex;flex-direction:column;align-items:center;padding:18px;border-top:1px dashed var(--garis)}
+.qrbox #qr,.qrbox .qr{background:#fff;padding:8px;border-radius:10px}
+.qrbox img,.qrbox canvas{display:block}
+.siap{background:var(--hijau-bg);color:#145c33;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px;text-align:center;margin-bottom:6px}
+
+/* kasir */
+#pemindai{width:100%;border-radius:14px;overflow:hidden;margin-top:12px;background:#000}
+.cust-head{display:flex;gap:12px;align-items:center}
+.av{width:44px;height:44px;border-radius:50%;background:var(--kuning-bg);color:var(--merah);display:grid;place-items:center;font-weight:800;flex-shrink:0}
+.cust-head b{font-size:17px}
+.qty{display:flex;align-items:center;border:1.5px solid var(--garis);border-radius:12px;overflow:hidden;flex:0 0 auto}
+.qty button{border:0;background:#fff;width:42px;height:46px;font-size:20px;font-weight:700;cursor:pointer}
+.qty span{min-width:34px;text-align:center;font-weight:800}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--tinta);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;transition:transform .25s;z-index:99;max-width:calc(100% - 32px)}
+.toast.on{transform:translateX(-50%) translateY(0)}
+
+/* dashboard */
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat div{background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 0 var(--garis)}
+.stat b{display:block;font-size:22px;color:var(--merah)}
+.stat span{font-size:12px;color:var(--abu)}
+.list{margin-top:10px}
+.item{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--garis);cursor:pointer}
+.item:last-child{border:0}
+.item .nm{font-weight:700}
+.item .wa{font-size:12px;color:var(--abu)}
+.item .sk{margin-left:auto;text-align:right;font-weight:700;font-size:13px;white-space:nowrap}
+.lencana{display:inline-block;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;margin-top:3px}
+.lencana.siap{background:var(--hijau-bg);color:#145c33;margin:3px 0 0;padding:2px 8px}
+.lencana.hampir{background:var(--kuning-bg);color:#8a5a00}
+.filter{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chip{border:1.5px solid var(--garis);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.chip.aktif{background:var(--merah);border-color:var(--merah);color:#fff}
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.bar .sub{display:none}.tab{padding:7px 10px}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="in">
+    <div class="logo">B</div>
+    <div>
+      <div class="judul">Beppa Barugae</div>
+      <div class="sub">Kartu Stempel Digital</div>
+    </div>
+    <nav class="kanan" id="navStaf">
+      <button class="tab" data-ke="kasir">Kasir</button>
+      <button class="tab" data-ke="dasbor">Pelanggan</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ═════════ BERANDA ═════════ -->
+<main id="v-beranda" class="wrap hide">
+  <div class="kartu">
+    <h2>Kartu stempel saya</h2>
+    <p class="ket">Masukkan nomor WhatsApp yang didaftarkan di kasir untuk membuka kartu Anda.</p>
+    <label for="cariWa">No. WhatsApp</label>
+    <input id="cariWa" class="inp" inputmode="tel" placeholder="Contoh: 08123456789">
+    <div class="galat" id="galatCari"></div>
+    <button class="btn utama penuh" id="btnCari">Buka kartu</button>
+  </div>
+  <div class="kartu">
+    <h2>Untuk staf</h2>
+    <p class="ket">Kasir menambah stempel dan menukar hadiah. Perlu PIN.</p>
+    <div class="baris" style="margin-top:12px">
+      <button class="btn garis" data-ke="kasir">Buka Kasir</button>
+      <button class="btn garis" data-ke="dasbor">Daftar Pelanggan</button>
+    </div>
+  </div>
+</main>
+
+<!-- ═════════ KARTU PELANGGAN ═════════ -->
+<main id="v-kartu" class="wrap hide">
+  <div class="kp">
+    <div class="kp-head">
+      <div class="logo">B</div>
+      <div><b>Beppa Barugae</b><span>Kartu stempel</span></div>
+    </div>
+    <div class="kp-body">
+      <div class="halo" id="kpHalo">Memuat…</div>
+      <div class="jumlah" id="kpJumlah"></div>
+      <div class="grid" id="kpGrid"></div>
+      <div class="siap hide" id="kpSiap">Hadiah siap ditukar! Tunjukkan kartu ini ke kasir.</div>
+      <div class="hadiah-tx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg><span>Hadiah: <b id="kpHadiah"></b><span class="kecil" id="kpMin" style="display:block"></span></span></div>
+    </div>
+    <div class="qrbox">
+      <div id="qr"></div>
+      <p class="kecil" style="margin-top:10px">Tunjukkan QR ini ke kasir setiap belanja</p>
+    </div>
+  </div>
+  <p class="kecil pusat" style="margin-top:14px">Simpan halaman ini (bookmark atau "Tambahkan ke Layar Utama") supaya kartu mudah dibuka lagi.</p>
+</main>
+
+<!-- ═════════ PIN ═════════ -->
+<main id="v-pin" class="wrap hide">
+  <div class="kartu">
+    <h2 id="pinJudul">Masuk staf</h2>
+    <p class="ket" id="pinKet">Masukkan PIN kasir.</p>
+    <label for="inPin">PIN</label>
+    <input id="inPin" class="inp" type="password" inputmode="numeric" placeholder="••••">
+    <div id="pinUlangBox" class="hide">
+      <label for="inPin2">Ulangi PIN</label>
+      <input id="inPin2" class="inp" type="password" inputmode="numeric" placeholder="••••">
+    </div>
+    <div class="galat" id="galatPin"></div>
+    <button class="btn utama penuh" id="btnPin">Masuk</button>
+  </div>
+</main>
+
+<!-- ═════════ KASIR ═════════ -->
+<main id="v-kasir" class="wrap hide">
+  <section id="kasirCari" class="kartu">
+    <h2>Informasi pelanggan</h2>
+    <p class="ket">Pindai QR kartu pelanggan, atau cari lewat nomor WhatsApp.</p>
+    <button class="btn emas penuh" id="btnScan" style="margin-top:14px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>
+      Pindai kartu
+    </button>
+    <div id="pemindai" class="hide"></div>
+    <button class="btn garis penuh hide" id="btnStopScan" style="margin-top:8px">Tutup kamera</button>
+    <label for="kasirWa">No. WhatsApp</label>
+    <div class="baris">
+      <input id="kasirWa" class="inp" inputmode="tel" placeholder="Contoh: 08123456789">
+      <button class="btn utama" id="btnKasirCari" style="flex:0 0 auto">Cari</button>
+    </div>
+    <div class="galat" id="galatKasir"></div>
+
+    <div id="daftarBaru" class="hide">
+      <div class="info">Nomor ini belum terdaftar. Daftarkan sebagai pelanggan baru?</div>
+      <label for="baruNama">Nama pelanggan</label>
+      <input id="baruNama" class="inp" placeholder="Nama">
+      <button class="btn utama penuh" id="btnDaftar" style="margin-top:12px">Daftarkan & beri stempel pertama</button>
+    </div>
+  </section>
+
+  <section id="kasirPelanggan" class="kartu hide">
+    <div class="cust-head">
+      <div class="av" id="kAv"></div>
+      <div><b id="kNama"></b><div class="kecil" id="kWa"></div></div>
+    </div>
+    <div class="info" id="kStatus"></div>
+    <div class="grid" id="kGrid"></div>
+    <label>Tambah stempel</label>
+    <div class="baris">
+      <div class="qty"><button id="qMin">−</button><span id="qVal">1</span><button id="qPlus">+</button></div>
+      <button class="btn utama" id="btnStempel">Beri stempel</button>
+    </div>
+    <button class="btn hijau penuh" id="btnTukar" style="margin-top:10px">Tukar hadiah</button>
+    <div class="dua" style="margin-top:10px">
+      <a class="btn garis" id="btnKirimWa" target="_blank" rel="noopener">Kirim kartu via WA</a>
+      <button class="btn garis" id="btnLihatQr">Lihat QR</button>
+    </div>
+    <div class="qrbox hide" id="kQrBox"><div class="qr" id="kQr"></div><p class="kecil" style="margin-top:8px">Pelanggan bisa memindai ini untuk membuka kartunya</p></div>
+    <button class="btn garis penuh" id="btnSelesai" style="margin-top:14px">Selesai, pelanggan berikutnya</button>
+  </section>
+</main>
+
+<!-- ═════════ DASBOR ═════════ -->
+<main id="v-dasbor" class="wrap lebar hide">
+  <h2 style="margin-top:6px">Daftar pelanggan</h2>
+  <div class="stat">
+    <div><b id="sTotal">0</b><span>Pelanggan</span></div>
+    <div><b id="sSiap">0</b><span>Siap tukar</span></div>
+    <div><b id="sTukar">0</b><span>Hadiah ditukar</span></div>
+  </div>
+  <div class="kartu">
+    <input id="dCari" class="inp" placeholder="Cari nama atau nomor WA">
+    <div class="filter" id="dFilter">
+      <button class="chip aktif" data-f="semua">Semua kartu</button>
+      <button class="chip" data-f="siap">Siap tukar</button>
+      <button class="chip" data-f="hampir">Hampir dapat hadiah</button>
+    </div>
+    <div class="list" id="dList"></div>
+  </div>
+
+  <div class="kartu">
+    <h2>Pengaturan kartu</h2>
+    <div class="dua">
+      <div><label for="pTarget">Jumlah stempel</label><input id="pTarget" class="inp" type="number" min="3" max="20"></div>
+      <div><label for="pMin">Belanja minimal / stempel</label><input id="pMin" class="inp" placeholder="Rp25.000"></div>
+    </div>
+    <label for="pHadiah">Hadiah</label>
+    <input id="pHadiah" class="inp" placeholder="Contoh: 5 kue gratis">
+    <button class="btn utama" id="btnSimpanAtur" style="margin-top:12px">Simpan pengaturan</button>
+    <button class="btn garis" id="btnGantiPin" style="margin-top:12px">Ganti PIN</button>
+    <button class="btn garis" id="btnKeluar" style="margin-top:12px">Keluar</button>
+    <p class="kecil" style="margin-top:10px">Perubahan jumlah stempel berlaku untuk semua kartu, termasuk yang sudah berjalan.</p>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+const KONFIG_BAWAAN = {
+  apiKey: "AIzaSyCU866mYh7-mvJztUvt0usHgDVhME_5wh0",
+  authDomain: "kuis-tarbiah.firebaseapp.com",
+  databaseURL: "https://kuis-tarbiah-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "kuis-tarbiah",
+  storageBucket: "kuis-tarbiah.firebasestorage.app",
+  messagingSenderId: "824795207277",
+  appId: "1:824795207277:web:stempelbeppa"
+};
+
+const AKAR = "stempel_beppa";
+const el = id => document.getElementById(id);
+let db, atur = { target: 9, hadiah: "1 kue gratis", minimal: "" };
+let pinHash = null;
+
+/* ─────────── util ─────────── */
+function toast(t){ const x=el('toast'); x.textContent=t; x.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>x.classList.remove('on'),2400); }
+function normWa(s){ let d=(s||"").replace(/\D/g,""); if(d.startsWith("0")) d="62"+d.slice(1); else if(d.startsWith("8")) d="62"+d; return d; }
+function tampilWa(d){ return d ? "0"+d.replace(/^62/,"") : ""; }
+function inisial(n){ return (n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase(); }
+function idAcak(){ const c="abcdefghjkmnpqrstuvwxyz23456789"; let s=""; const a=crypto.getRandomValues(new Uint8Array(10)); a.forEach(v=>s+=c[v%c.length]); return s; }
+function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+async function sha(t){ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("beppa:"+t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+function urlKartu(id){ return location.origin+location.pathname+"#kartu/"+id; }
+function ss(k,v){ try{ if(v===undefined) return sessionStorage.getItem(k); if(v===null) sessionStorage.removeItem(k); else sessionStorage.setItem(k,v);}catch(e){return null;} }
+
+const IKON_CEK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const IKON_HADIAH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg>';
+function gambarGrid(box, n){
+  const T=atur.target; let h="";
+  for(let i=1;i<=T;i++){
+    const isi=i<=n, akhir=i===T;
+    h+=`<div class="st${isi?" isi":""}${akhir?" hadiah":""}">${isi?(akhir?IKON_HADIAH:IKON_CEK):(akhir?IKON_HADIAH:i)}</div>`;
+  }
+  box.innerHTML=h;
+}
+
+/* ─────────── firebase ─────────── */
+function initDB(){
+  if(db) return true;
+  try{ firebase.initializeApp(KONFIG_BAWAAN); db=firebase.database(); return true; }
+  catch(e){ alert("Gagal terhubung ke database: "+e.message); return false; }
+}
+const ref = p => db.ref(AKAR+"/"+p);
+
+function dengarAtur(cb){
+  ref("pengaturan").on("value", s=>{
+    const v=s.val()||{};
+    atur={ target: Math.max(3,Math.min(20,+v.target||9)), hadiah: v.hadiah||"1 kue gratis", minimal: v.minimal||"" };
+    pinHash=v.pin||null;
+    cb&&cb();
+  });
+}
+
+/* ─────────── router ─────────── */
+const VIEW=["beranda","kartu","pin","kasir","dasbor"];
+let lepasKartu=null, lepasKasir=null, lepasDasbor=null;
+function tampil(v){
+  VIEW.forEach(x=>el("v-"+x).classList.toggle("hide",x!==v));
+  document.querySelectorAll(".bar .tab").forEach(b=>b.classList.toggle("aktif",b.dataset.ke===v));
+  el("navStaf").classList.toggle("hide", v==="kartu" || v==="beranda");
+  window.scrollTo(0,0);
+}
+function staf(){ return pinHash && ss("beppa_staf")===pinHash; }
+let tujuanSetelahPin="kasir";
+function rute(){
+  const h=location.hash.replace(/^#/,"");
+  if(lepasKartu){lepasKartu();lepasKartu=null;}
+  if(lepasDasbor){lepasDasbor();lepasDasbor=null;}
+  hentikanScan();
+  if(h.startsWith("kartu/")){ bukaKartu(h.slice(6)); return; }
+  if(h==="kasir"||h==="dasbor"){
+    if(!staf()){ tujuanSetelahPin=h; siapkanPin(); tampil("pin"); return; }
+    if(h==="kasir"){ tampil("kasir"); }
+    else { bukaDasbor(); tampil("dasbor"); }
+    return;
+  }
+  tampil("beranda");
+}
+document.querySelectorAll("[data-ke]").forEach(b=>b.onclick=()=>{ location.hash=b.dataset.ke; });
+
+/* ─────────── kartu pelanggan ─────────── */
+let qrDibuat=null;
+function bukaKartu(id){
+  tampil("kartu");
+  const r=ref("pelanggan/"+id);
+  const f=s=>{
+    const p=s.val();
+    if(!p){ el("kpHalo").textContent="Kartu tidak ditemukan."; el("kpJumlah").textContent=""; el("kpGrid").innerHTML=""; return; }
+    el("kpHalo").textContent="Halo, "+p.nama;
+    const n=Math.min(p.stempel||0, atur.target);
+    el("kpJumlah").textContent=n+" dari "+atur.target+" stempel";
+    gambarGrid(el("kpGrid"), n);
+    el("kpSiap").classList.toggle("hide", n<atur.target);
+    el("kpHadiah").textContent=atur.hadiah; el("kpMin").textContent=atur.minimal?("1 stempel setiap belanja "+atur.minimal):"";
+    if(qrDibuat!==id){ el("qr").innerHTML=""; new QRCode(el("qr"),{text:urlKartu(id),width:180,height:180,correctLevel:QRCode.CorrectLevel.M}); qrDibuat=id; }
+  };
+  r.on("value",f);
+  lepasKartu=()=>r.off("value",f);
+}
+el("btnCari").onclick=async()=>{
+  const wa=normWa(el("cariWa").value); el("galatCari").textContent="";
+  if(wa.length<10){ el("galatCari").textContent="Nomor WhatsApp belum benar."; return; }
+  const s=await ref("indeksWa/"+wa).get();
+  if(!s.exists()){ el("galatCari").textContent="Nomor ini belum terdaftar. Silakan minta kasir untuk mendaftarkan."; return; }
+  location.hash="kartu/"+s.val();
+};
+
+/* ─────────── PIN ─────────── */
+let modePin="masuk";
+function siapkanPin(ganti){
+  modePin = ganti ? "ganti" : (pinHash ? "masuk" : "buat");
+  el("inPin").value=""; el("inPin2").value=""; el("galatPin").textContent="";
+  el("pinUlangBox").classList.toggle("hide", modePin==="masuk");
+  el("pinJudul").textContent = modePin==="masuk" ? "Masuk staf" : (modePin==="buat" ? "Buat PIN kasir" : "Ganti PIN");
+  el("pinKet").textContent = modePin==="masuk" ? "Masukkan PIN kasir." : "Belum ada PIN. Buat PIN 4–8 angka untuk staf Beppa Barugae.";
+  if(modePin==="ganti") el("pinKet").textContent="Masukkan PIN baru.";
+  el("btnPin").textContent = modePin==="masuk" ? "Masuk" : "Simpan PIN";
+  setTimeout(()=>el("inPin").focus(),50);
+}
+el("btnPin").onclick=async()=>{
+  const p=el("inPin").value.trim(); const g=el("galatPin"); g.textContent="";
+  if(!/^\d{4,8}$/.test(p)){ g.textContent="PIN harus 4–8 angka."; return; }
+  const h=await sha(p);
+  if(modePin==="masuk"){
+    if(h!==pinHash){ g.textContent="PIN salah."; return; }
+  } else {
+    if(p!==el("inPin2").value.trim()){ g.textContent="PIN tidak sama."; return; }
+    await ref("pengaturan/pin").set(h); pinHash=h; toast("PIN tersimpan");
+  }
+  ss("beppa_staf",h);
+  if(location.hash==="#"+tujuanSetelahPin) rute(); else location.hash=tujuanSetelahPin;
+};
+el("inPin").onkeydown=e=>{ if(e.key==="Enter") el("btnPin").click(); };
+el("inPin2").onkeydown=e=>{ if(e.key==="Enter") el("btnPin").click(); };
+
+/* ─────────── kasir ─────────── */
+let pemindai=null, idAktif=null, qty=1;
+async function mulaiScan(){
+  el("galatKasir").textContent="";
+  el("pemindai").classList.remove("hide"); el("btnStopScan").classList.remove("hide"); el("btnScan").classList.add("hide");
+  try{
+    pemindai=new Html5Qrcode("pemindai");
+    await pemindai.start({facingMode:"environment"},{fps:10,qrbox:{width:220,height:220}},teks=>{
+      const m=teks.match(/kartu\/([a-z0-9]+)/i) || teks.match(/^([a-z0-9]{10})$/i);
+      hentikanScan();
+      if(m) pilihPelanggan(m[1]); else el("galatKasir").textContent="QR ini bukan kartu Beppa Barugae.";
+    });
+  }catch(e){ hentikanScan(); el("galatKasir").textContent="Kamera tidak bisa dibuka. Izinkan akses kamera, atau cari lewat nomor WA."; }
+}
+function hentikanScan(){
+  if(pemindai){ const p=pemindai; pemindai=null; p.stop().catch(()=>{}).finally(()=>{try{p.clear();}catch(e){}}); }
+  el("pemindai").classList.add("hide"); el("btnStopScan").classList.add("hide"); el("btnScan").classList.remove("hide");
+}
+el("btnScan").onclick=mulaiScan;
+el("btnStopScan").onclick=hentikanScan;
+
+el("btnKasirCari").onclick=async()=>{
+  const wa=normWa(el("kasirWa").value); el("galatKasir").textContent=""; el("daftarBaru").classList.add("hide");
+  if(wa.length<10){ el("galatKasir").textContent="Nomor WhatsApp belum benar."; return; }
+  const s=await ref("indeksWa/"+wa).get();
+  if(s.exists()) pilihPelanggan(s.val());
+  else { el("daftarBaru").classList.remove("hide"); el("baruNama").focus(); }
+};
+el("kasirWa").onkeydown=e=>{ if(e.key==="Enter") el("btnKasirCari").click(); };
+
+el("btnDaftar").onclick=async()=>{
+  const wa=normWa(el("kasirWa").value), nama=el("baruNama").value.trim();
+  if(!nama){ el("galatKasir").textContent="Isi nama pelanggan."; return; }
+  const cek=await ref("indeksWa/"+wa).get();
+  if(cek.exists()){ pilihPelanggan(cek.val()); return; }
+  const id=idAcak(), now=firebase.database.ServerValue.TIMESTAMP;
+  const up={};
+  up["pelanggan/"+id]={nama,wa,stempel:1,totalTukar:0,dibuat:now,diubah:now};
+  up["indeksWa/"+wa]=id;
+  await db.ref(AKAR).update(up);
+  ref("riwayat/"+id).push({jenis:"stempel",jumlah:1,waktu:now});
+  el("baruNama").value=""; el("daftarBaru").classList.add("hide");
+  toast("Pelanggan terdaftar, 1 stempel diberikan");
+  pilihPelanggan(id, true);
+};
+
+function pilihPelanggan(id, kirimLink){
+  if(lepasKasir){lepasKasir();lepasKasir=null;}
+  idAktif=id; qty=1; el("qVal").textContent=qty;
+  el("kasirCari").classList.add("hide"); el("kasirPelanggan").classList.remove("hide"); el("kQrBox").classList.add("hide");
+  const r=ref("pelanggan/"+id);
+  const f=s=>{
+    const p=s.val();
+    if(!p){ toast("Kartu tidak ditemukan"); selesai(); return; }
+    const n=p.stempel||0, T=atur.target;
+    el("kAv").textContent=inisial(p.nama); el("kNama").textContent=p.nama; el("kWa").textContent=tampilWa(p.wa);
+    gambarGrid(el("kGrid"), Math.min(n,T));
+    const st=el("kStatus");
+    if(n>=T){ st.className="info ok"; st.textContent=`${p.nama}: ${n} dari ${T} stempel. Hadiah siap ditukar (${atur.hadiah}).`; }
+    else { st.className="info"; st.textContent=`${p.nama}: ${n} dari ${T} stempel. Kurang ${T-n} lagi.`; }
+    el("btnTukar").disabled = n<T;
+    el("btnStempel").disabled = n>=T;
+    const pesan=`Halo ${p.nama}, ini kartu stempel Beppa Barugae Anda (${Math.min(n,T)}/${T} stempel):\n${urlKartu(id)}\n\nSimpan link ini dan tunjukkan QR-nya ke kasir setiap belanja.`;
+    el("btnKirimWa").href="https://wa.me/"+p.wa+"?text="+encodeURIComponent(pesan);
+    el("kQr").innerHTML=""; new QRCode(el("kQr"),{text:urlKartu(id),width:160,height:160});
+  };
+  r.on("value",f);
+  lepasKasir=()=>r.off("value",f);
+  if(kirimLink) setTimeout(()=>toast("Kirim link kartu ke WA pelanggan supaya tersimpan di HP-nya"),2600);
+}
+el("qMin").onclick=()=>{ qty=Math.max(1,qty-1); el("qVal").textContent=qty; };
+el("qPlus").onclick=()=>{ qty=Math.min(atur.target,qty+1); el("qVal").textContent=qty; };
+el("btnStempel").onclick=async()=>{
+  if(!idAktif) return;
+  const T=atur.target, tambah=qty; let lebih=0;
+  el("btnStempel").disabled=true;
+  await ref("pelanggan/"+idAktif).transaction(p=>{
+    if(!p) return p;
+    const awal=p.stempel||0; const baru=Math.min(T,awal+tambah); lebih=awal+tambah-baru;
+    p.stempel=baru; p.diubah=Date.now(); return p;
+  });
+  ref("riwayat/"+idAktif).push({jenis:"stempel",jumlah:tambah-lebih,waktu:firebase.database.ServerValue.TIMESTAMP});
+  qty=1; el("qVal").textContent=qty;
+  toast(lebih>0 ? `Kartu penuh. ${lebih} stempel tidak masuk, tukar hadiah dulu.` : `+${tambah} stempel`);
+};
+el("btnTukar").onclick=async()=>{
+  if(!idAktif) return;
+  if(!confirm(`Tukar ${atur.target} stempel dengan hadiah: ${atur.hadiah}?`)) return;
+  const T=atur.target; let ok=false;
+  await ref("pelanggan/"+idAktif).transaction(p=>{
+    if(!p) return p; ok=false;
+    if((p.stempel||0)<T) return p;
+    p.stempel=(p.stempel||0)-T; p.totalTukar=(p.totalTukar||0)+1; p.diubah=Date.now(); ok=true; return p;
+  });
+  if(ok){ ref("riwayat/"+idAktif).push({jenis:"tukar",hadiah:atur.hadiah,waktu:firebase.database.ServerValue.TIMESTAMP}); toast("Hadiah ditukar. Kartu mulai dari awal."); }
+};
+el("btnLihatQr").onclick=()=>el("kQrBox").classList.toggle("hide");
+function selesai(){
+  if(lepasKasir){lepasKasir();lepasKasir=null;}
+  idAktif=null; el("kasirWa").value="";
+  el("kasirPelanggan").classList.add("hide"); el("kasirCari").classList.remove("hide");
+}
+el("btnSelesai").onclick=selesai;
+
+/* ─────────── dasbor ─────────── */
+let semua=[], filter="semua";
+function bukaDasbor(){
+  el("pTarget").value=atur.target; el("pHadiah").value=atur.hadiah; el("pMin").value=atur.minimal;
+  const r=ref("pelanggan");
+  const f=s=>{ const v=s.val()||{}; semua=Object.entries(v).map(([id,p])=>({id,...p})); renderDasbor(); };
+  r.on("value",f);
+  lepasDasbor=()=>r.off("value",f);
+}
+function renderDasbor(){
+  const T=atur.target, q=el("dCari").value.trim().toLowerCase();
+  el("sTotal").textContent=semua.length;
+  el("sSiap").textContent=semua.filter(p=>(p.stempel||0)>=T).length;
+  el("sTukar").textContent=semua.reduce((a,p)=>a+(p.totalTukar||0),0);
+  let d=semua.filter(p=>{
+    const n=p.stempel||0;
+    if(filter==="siap" && n<T) return false;
+    if(filter==="hampir" && !(n>=T-2 && n<T)) return false;
+    if(q && !((p.nama||"").toLowerCase().includes(q) || tampilWa(p.wa).includes(q.replace(/\D/g,"")||"~"))) return false;
+    return true;
+  }).sort((a,b)=>(b.diubah||0)-(a.diubah||0));
+  el("dList").innerHTML = d.length ? d.map(p=>{
+    const n=p.stempel||0;
+    const lc = n>=T ? '<span class="lencana siap">Siap tukar</span>' : (n>=T-2 ? '<span class="lencana hampir">Hampir</span>' : "");
+    return `<div class="item" data-id="${esc(p.id)}"><div class="av">${esc(inisial(p.nama))}</div><div><div class="nm">${esc(p.nama)}</div><div class="wa">${esc(tampilWa(p.wa))}</div></div><div class="sk">Stempel ${Math.min(n,T)}/${T}<br>${lc}</div></div>`;
+  }).join("") : '<p class="kecil pusat" style="padding:20px">Belum ada pelanggan di daftar ini.</p>';
+  el("dList").querySelectorAll(".item").forEach(it=>it.onclick=()=>{ location.hash="kasir"; setTimeout(()=>pilihPelanggan(it.dataset.id),60); });
+}
+el("dCari").oninput=renderDasbor;
+el("dFilter").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
+  filter=c.dataset.f; el("dFilter").querySelectorAll(".chip").forEach(x=>x.classList.toggle("aktif",x===c)); renderDasbor();
+});
+el("btnSimpanAtur").onclick=async()=>{
+  const t=Math.max(3,Math.min(20,parseInt(el("pTarget").value)||9));
+  await ref("pengaturan").update({target:t,hadiah:el("pHadiah").value.trim()||"1 kue gratis",minimal:el("pMin").value.trim()});
+  toast("Pengaturan tersimpan");
+};
+el("btnGantiPin").onclick=()=>{ tujuanSetelahPin="dasbor"; siapkanPin(true); tampil("pin"); };
+el("btnKeluar").onclick=()=>{ ss("beppa_staf",null); location.hash=""; };
+
+/* ─────────── mulai ─────────── */
+if(initDB()){
+  let pertama=true;
+  dengarAtur(()=>{
+    if(pertama){ pertama=false; rute(); return; }
+    if(!el("v-dasbor").classList.contains("hide")) renderDasbor();
+  });
+  window.addEventListener("hashchange", rute);
+}
+</script>
+</body>
+</html>
