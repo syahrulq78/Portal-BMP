@@ -488,7 +488,9 @@ body{
     <div class="hasil-skor" id="skorAkhirPeserta">0</div>
     <p class="pesan-hasil" id="peringkatAkhirPeserta"></p>
     <p class="pesan-hasil" id="pesanAkhirPeserta" style="margin-top:14px"></p>
-    <button class="tombol-utama" id="btnSelesaiPeserta">KEMBALI KE AWAL</button>
+    <button class="tombol-utama" id="btnJawabanSaya">&#128196; LIHAT &amp; UNDUH JAWABAN SAYA (PDF)</button>
+    <p class="sub" style="margin-top:8px;font-size:.8rem">Berisi semua soal, jawaban Anda, dan kunci jawaban yang benar &mdash; untuk bahan belajar.</p>
+    <button class="tombol-garis" id="btnSelesaiPeserta">KEMBALI KE AWAL</button>
   </div>
 </section>
 
@@ -955,6 +957,8 @@ function _ambilKonfig() {
 
   function tanganiRuang(data){
     if (!data){
+      /* kuis sudah selesai: tetap di layar akhir agar peserta masih bisa mengunduh jawabannya */
+      if (dataRuangP && dataRuangP.status === "selesai"){ if (refRuangP) refRuangP.off(); return; }
       alert("Ruang ditutup oleh pemandu.");
       keluarPeserta(); return;
     }
@@ -1071,6 +1075,8 @@ function _ambilKonfig() {
 
   function keluarPeserta(){
     if (refRuangP){ refRuangP.off(); refRuangP = null; }
+    el("modalRiwayat").style.display = "none";
+    dataRuangP = null;
     clearInterval(timerP);
     indeksAktifP = -1; soalDinilai = -1; skorSaya = 0; namaDipilih = "";
     el("daftarNama").querySelectorAll(".btn-nama").forEach(x => x.classList.remove("terpilih"));
@@ -1098,10 +1104,32 @@ function _ambilKonfig() {
     dataRiwayat = {
       peserta: pesSnap.val() || {},
       jawaban: jawSnap.val() || {},
-      qTotal: Math.min(indeksHost + 1, soalKuis.length)
+      soal: soalKuis,
+      judul: judulKuis,
+      qTotal: Math.min(indeksHost + 1, soalKuis.length),
+      modePeserta: false
     };
     gambarDaftarRiwayat();
   }
+
+  /* Peserta: lihat & unduh laporan jawabannya sendiri (pakai data ruang terakhir yang diterima) */
+  el("btnJawabanSaya").addEventListener("click", () => {
+    const d = dataRuangP;
+    if (!d || !d.soal || !idSaya){ alert("Data kuis tidak tersedia."); return; }
+    const soal = Array.isArray(d.soal) ? d.soal : Object.values(d.soal);
+    const peserta = d.peserta || {};
+    if (!peserta[idSaya]) peserta[idSaya] = { nama: namaSaya, skor: skorSaya };
+    dataRiwayat = {
+      peserta,
+      jawaban: d.jawaban || {},
+      soal,
+      judul: d.judul || "Kuis Tarbiah",
+      qTotal: Math.min((typeof d.indeks === "number" ? d.indeks : soal.length - 1) + 1, soal.length),
+      modePeserta: true
+    };
+    el("modalRiwayat").style.display = "block";
+    gambarLaporanPeserta(idSaya);
+  });
 
   function gambarDaftarRiwayat(){
     el("btnKembaliRiwayat").style.display = "none";
@@ -1123,14 +1151,14 @@ function _ambilKonfig() {
   function gambarLaporanPeserta(pid){
     const p = dataRiwayat.peserta[pid];
     if (!p) return;
-    el("btnKembaliRiwayat").style.display = "";
+    el("btnKembaliRiwayat").style.display = dataRiwayat.modePeserta ? "none" : "";
     el("judulRiwayat").innerHTML = `&#128203; Laporan <span>${aman(p.nama)}</span>`;
     const urut = Object.entries(dataRiwayat.peserta).sort((a, b) => (b[1].skor || 0) - (a[1].skor || 0));
     const posisi = urut.findIndex(([k]) => k === pid) + 1;
     let benarN = 0, jawabN = 0;
     const blok = [];
     for (let i = 0; i < dataRiwayat.qTotal; i++){
-      const s = soalKuis[i];
+      const s = dataRiwayat.soal[i];
       if (!s) continue;
       const j = dataRiwayat.jawaban[i] && dataRiwayat.jawaban[i][pid];
       const pilih = (j && typeof j.p === "number") ? j.p : -1;
@@ -1163,7 +1191,7 @@ function _ambilKonfig() {
     el("isiRiwayat").innerHTML =
       `<div class="lap-kepala">
         <h3>${aman(p.nama)}</h3>
-        <p>${aman(judulKuis)} &mdash; Halakah Habib bin Abi Tsabit<br>
+        <p>${aman(dataRiwayat.judul)} &mdash; Halakah Habib bin Abi Tsabit<br>
         ${tgl}<br>
         Skor: <b style="color:var(--emas-terang)">${p.skor || 0}</b> &nbsp;&bull;&nbsp;
         Peringkat: <b style="color:var(--emas-terang)">#${posisi}</b> dari ${urut.length} peserta &nbsp;&bull;&nbsp;
