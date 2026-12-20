@@ -1,6 +1,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Kuis Merdeka Beppa Barugae</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Portal BMP">
 <style>
   :root{
     --merah:#e6112a; --merah2:#b8071c; --putih:#ffffff;
@@ -689,4 +693,5 @@ isiAvatarPilih();
 isiNamaCepat();
 /* PIN hanya angka */
 el('inPin').addEventListener('input', e=>{ e.target.value=e.target.value.replace(/\D/g,''); });
-</script>
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
+

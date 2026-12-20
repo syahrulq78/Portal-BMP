@@ -1,0 +1,19 @@
+{
+  "name": "Portal BMP IAI STIBA Makassar",
+  "short_name": "Portal BMP",
+  "description": "Portal Bagian Media dan Pers IAI STIBA Makassar: buku panduan, SOP, formulir, dan dashboard.",
+  "lang": "id",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#102347",
+  "theme_color": "#1B3A6B",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Audit Brand Terpadu", "url": "./buku-audit-brand.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

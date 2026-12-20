@@ -6,8 +6,11 @@
 <meta name="theme-color" content="{{COLOR}}">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Portal BMP">
 <title>{{TITLE}} — Portal BMP</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Portal BMP">
 <style>
 :root{--pr:{{COLOR}};--bg:#f7f7f4;--sf:#fff;--tx:#1f2328;--mu:#646b73;--bd:#e3e3dc;--fs:17px}
 .dark{--bg:#14161a;--sf:#1d2026;--tx:#e6e6e3;--mu:#9aa0a6;--bd:#30343b}
@@ -226,5 +229,6 @@ else{const L=st.last||0,Y=st.y||0;go(0);
 }
 addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1));if(n>=1&&n<=CH.length&&n-1!==cur)go(n-1)});
 </script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>

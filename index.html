@@ -7,6 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1B3A6B">
 <title>Portal BMP — IAI STIBA Makassar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Portal BMP">
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -192,6 +196,18 @@ body{font-family:'Source Sans 3',sans-serif;font-size:14px;background:var(--crea
 .mod-header p{font-size:12.5px;color:rgba(255,255,255,.65);line-height:1.5}
 .mod-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 
+#installCard{display:none;align-items:center;gap:12px;margin:16px 20px 0;padding:14px 16px;background:var(--gold-pale);border:1.5px solid var(--gold);border-radius:12px}
+#installCard.show{display:flex}
+#installCard .ic-img{width:46px;height:46px;border-radius:11px;flex-shrink:0}
+#installCard .ic-txt{flex:1;font-size:13px;line-height:1.45;color:var(--text)}
+#installCard .ic-txt b{display:block;font-size:14px;color:var(--navy)}
+#installCard .btn{flex-shrink:0}
+#installHelp{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.55);align-items:flex-end;justify-content:center}
+#installHelp.show{display:flex}
+#installHelp .ih-box{background:#fff;width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));font-size:14.5px;line-height:1.6}
+#installHelp h3{font-family:'Lora',serif;color:var(--navy);margin-bottom:10px}
+#installHelp ol{margin:0 0 16px 20px}
+#installHelp li{margin:6px 0}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:7px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;border:none;transition:all .15s;text-decoration:none}
 .btn-primary{background:var(--gold);color:var(--navy-dark)}
 .btn-primary:hover{background:var(--gold-light)}
@@ -393,6 +409,11 @@ body{font-family:'Source Sans 3',sans-serif;font-size:14px;background:var(--crea
 
     <!-- ══════════ BERANDA ══════════ -->
     <section id="sec-beranda" class="section active">
+      <div id="installCard">
+        <img class="ic-img" src="icons/icon-192.png" alt="">
+        <div class="ic-txt"><b>Pasang Portal BMP di HP</b>Muncul sebagai ikon di layar utama, sekali ketuk langsung terbuka.</div>
+        <button class="btn btn-primary" id="installBtn">📲 Pasang</button>
+      </div>
       <div class="beranda-hero">
         <div class="hero-label">Portal Bagian Media dan Pers</div>
         <h1>Selamat Datang di<br>BMP Hub 2026</h1>
@@ -920,6 +941,46 @@ function openPanduan(bab){
 }
 </script>
 
+<div id="installHelp" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="ih-box">
+    <h3>Pasang Portal BMP di layar HP</h3>
+    <div id="ihIos">
+      <ol>
+        <li>Buka halaman ini di <b>Safari</b>.</li>
+        <li>Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas ⬆) di bawah layar.</li>
+        <li>Pilih <b>Tambahkan ke Layar Utama</b> (Add to Home Screen), lalu ketuk <b>Tambah</b>.</li>
+      </ol>
+    </div>
+    <div id="ihAndroid">
+      <ol>
+        <li>Buka halaman ini di <b>Google Chrome</b>.</li>
+        <li>Ketuk menu <b>⋮</b> di pojok kanan atas.</li>
+        <li>Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>, lalu ketuk <b>Instal/Tambah</b>.</li>
+      </ol>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="document.getElementById('installHelp').classList.remove('show')">Mengerti</button>
+  </div>
+</div>
+<script>
+(function(){
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+  var installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  var card=document.getElementById('installCard'),btn=document.getElementById('installBtn'),help=document.getElementById('installHelp');
+  var isIos=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var isMobile=isIos||/android/i.test(navigator.userAgent);
+  var deferred=null;
+  if(installed)return;
+  if(isMobile)card.classList.add('show');
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;card.classList.add('show');});
+  addEventListener('appinstalled',function(){card.classList.remove('show');});
+  btn.onclick=function(){
+    if(deferred){deferred.prompt();deferred.userChoice.then(function(){deferred=null;});return;}
+    document.getElementById('ihIos').style.display=isIos?'block':'none';
+    document.getElementById('ihAndroid').style.display=isIos?'none':'block';
+    help.classList.add('show');
+  };
+})();
+</script>
 </body>
 </html>
 
