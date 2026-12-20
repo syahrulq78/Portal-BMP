@@ -1,0 +1,23 @@
+{
+  "name": "portal-bmp",
+  "version": "1.0.0",
+  "description": "Portal BMP IAI STIBA Makassar",
+  "scripts": {
+    "build": "node tools/build-reader.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/syahrulq78/Portal-BMP.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/syahrulq78/Portal-BMP/issues"
+  },
+  "homepage": "https://github.com/syahrulq78/Portal-BMP#readme",
+  "devDependencies": {
+    "cheerio": "^1.2.0",
+    "mammoth": "^1.13.1"
+  }
+}
