@@ -7,6 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1a56db">
 <title>Panduan PPEPP BMP</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Portal BMP">
 <style>
 :root{--pr:#1a56db;--prd:#1240a4;--prl:#e8f0fe;--ac:#f59e0b;--bg:#f8fafc;--sf:#fff;--tx:#1e293b;--txm:#64748b;--bd:#e2e8f0;--nb:#0f172a;--nt:#cbd5e1;--nh:#1e293b;--h2:#1240a4;--h3:#1e40af;--h4:#2563eb;--sh:0 1px 3px rgba(0,0,0,.1);--shm:0 4px 6px rgba(0,0,0,.07);--r:12px}
 .dark{--bg:#0f172a;--sf:#1e293b;--tx:#e2e8f0;--txm:#94a3b8;--bd:#334155;--nb:#020617;--nt:#94a3b8;--nh:#1e293b;--prl:#1e3a8a;--h2:#93c5fd;--h3:#60a5fa;--h4:#3b82f6;--sh:0 1px 3px rgba(0,0,0,.3);--shm:0 4px 6px rgba(0,0,0,.3)}
@@ -256,5 +260,6 @@ document.getElementById('ttl').textContent=CHAPTERS[0].t;
 document.getElementById('bprev').disabled=true;
 updPb();
 </script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>

@@ -6,6 +6,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Teknik Sinematografi dengan Kamera HP</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Portal BMP">
 <style>
 :root{
   --primary:#0A4D3C;
@@ -1681,5 +1685,6 @@ document.getElementById('cn0').classList.add('active');
 document.getElementById('btn-prev').disabled = true;
 if (total <= 1) document.getElementById('btn-next').disabled = true;
 </script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>
