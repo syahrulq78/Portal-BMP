@@ -65,6 +65,12 @@ const TARIF2 = [
     ['7', 'Mengapa Kita Mudah Terpengaruh', 'ghazw-fikri/PERTEMUAN 7.docx', 0],
     ['8', 'Cara Membentengi Diri dan Muhasabah Menyeluruh', 'ghazw-fikri/PERTEMUAN 8.docx', 0],
   ] },
+  { group: 'Akhlak As-Salaf Ash-Shalih', items: [
+    ['1', 'Pengertian Akhlak dan Keutamaannya', 'akhlak-salaf/PERTEMUAN 1.docx', 0],
+    ['2', 'Siapakah As-Salaf Ash-Shalih', 'akhlak-salaf/PERTEMUAN 2.docx', 0],
+    ['3', 'Akhlak Salaf kepada Allah', 'akhlak-salaf/PERTEMUAN 3.docx', 0],
+    ['4', 'Akhlak Salaf kepada Sesama dan Jalan Mendapatkan Akhlak Mulia', 'akhlak-salaf/PERTEMUAN 4.docx', 0],
+  ] },
 ];
 
 const BOOKS = [
