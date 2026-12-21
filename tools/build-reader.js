@@ -35,6 +35,19 @@ function folderChapters(dir, titles) {
     });
 }
 
+// Materi Ta'rif II: tiap folder materi menjadi satu kelompok di daftar isi.
+const T2 = 'buku/tarif-2/';
+const TARIF2 = [
+  { group: 'Iman kepada Kitab-Kitab', items: [
+    ['Tema', 'Pembagian Tema 4 Pertemuan', 'Pembagian Tema.docx', 1],
+    ['1', 'Kebutuhan Manusia terhadap Kitab-kitab Allah', 'Pertemuan 1.docx', 1],
+    ['2', 'Cara Beriman kepada Kitab-kitab Allah', 'Pertemuan 2.docx', 1],
+    ['3', "Keistimewaan Al-Qur'an dan Sikap terhadapnya", 'Pertemuan 3.docx', 1],
+    ['4', 'Pembagian Manusia terhadap Kitab-kitab dan Buah Keimanan', 'Pertemuan 4.docx', 1],
+    ['+', "Bacaan Tambahan: Al-Qur'an sebagai Sistem Operasi Final Kehidupan", 'Pertemuan 3-AlQuran_Sistem_Operasi_Final.docx', 3],
+  ] },
+];
+
 const BOOKS = [
   {
     out: 'buku-audit-brand.html',
@@ -45,12 +58,28 @@ const BOOKS = [
     boldHeadings: true,
     chapters: folderChapters('buku/audit-brand', AUDIT_TITLES),
   },
+  {
+    out: 'buku-tarif-2.html',
+    title: "Materi Ta'rif II",
+    subtitle: 'Bahan Tarbiyah Murobbi',
+    color: '#0F6E56',
+    label: 'Pertemuan',
+    boldHeadings: true,
+    colonHeadings: true,
+    chapters: TARIF2.flatMap(g => g.items.map(([num, title, file, skip]) => ({
+      num, title, group: g.group, skipLead: skip, file: T2 + file,
+      sub: /^\d+$/.test(num) ? 'Pertemuan ' + num : num === '+' ? 'Bacaan Tambahan' : 'Pembagian Tema',
+    }))),
+  },
 ];
 
 // ── Rapikan HTML hasil mammoth supaya enak dibaca di layar kecil ──
 function tidy(html, opt = {}) {
   const $ = cheerio.load(`<div id="r">${html}</div>`, null, false);
   const r = $('#r');
+
+  // buang baris judul di awal dokumen (sudah tampil di kepala halaman)
+  for (let i = 0; i < (opt.skipLead || 0); i++) r.children('p').first().remove();
 
   // buang paragraf kosong & garis hias "━━━"
   r.find('p').each((_, p) => {
@@ -79,11 +108,15 @@ function tidy(html, opt = {}) {
       const plain = $p.clone(); plain.find('strong,b,em,i,br').remove();
       const allBold = $p.find('strong').length && !plain.text().trim();
       if (!allBold) { first = false; return; }
+      if (isArabic(t)) return;
       const inner = $p.html().replace(/<\/?strong>/g, '');
       // judul dokumen di baris pertama sudah tampil di kepala halaman
       if (first && /^BAGIAN\s*\d+/i.test(t)) { $p.remove(); return; }
       first = false;
-      if (t.length > 90 || /[.:;,]$/.test(t)) { $p.addClass('hl'); return; }
+      if (opt.colonHeadings && t.length <= 60 && /:$/.test(t) && !/^\d/.test(t)) {
+        $p.replaceWith(`<h3>${inner}</h3>`); return;
+      }
+      if (t.length > 90 || /[.:;,?!]$/.test(t)) { $p.addClass('hl'); return; }
       const tag = /^\d+(\.\d+)+\.?\s/.test(t) ? 'h2' : 'h3';
       $p.replaceWith(`<${tag}>${inner}</${tag}>`);
     });
@@ -130,9 +163,19 @@ function tidy(html, opt = {}) {
     else $p.replaceWith(`<ul class="bl"><li>${html}</li></ul>`);
   });
 
+  // paragraf berbahasa Arab: rata kanan, huruf lebih besar
+  r.find('p,li').each((_, el) => { if (isArabic($(el).text())) $(el).addClass('ar').attr('dir', 'rtl'); });
+
   // tabel lebar dibungkus agar bisa digeser
   r.find('table').each((_, t) => { $(t).wrap('<div class="tw"></div>'); });
   return r.html();
+}
+
+function isArabic(t) {
+  const letters = t.replace(/[\s\d\p{P}\p{S}]/gu, '');
+  if (!letters) return false;
+  const ar = (letters.match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g) || []).length;
+  return ar / letters.length > 0.6;
 }
 
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -141,10 +184,10 @@ async function build(book) {
   const chapters = [];
   for (const c of book.chapters) {
     const res = await mammoth.convertToHtml({ path: path.join(ROOT, c.file) });
-    chapters.push({ ...c, html: tidy(res.value, book) });
+    chapters.push({ ...c, html: tidy(res.value, { ...book, ...c }) });
   }
   const tpl = fs.readFileSync(path.join(__dirname, 'reader-template.html'), 'utf8');
-  const data = JSON.stringify(chapters.map(c => ({ n: c.num, t: c.title, s: c.sub, f: c.file, h: c.html })))
+  const data = JSON.stringify(chapters.map(c => ({ n: c.num, t: c.title, s: c.sub, g: c.group || '', f: c.file, h: c.html })))
     .replace(/</g, '\\u003c');
   const html = tpl
     .replace(/{{TITLE}}/g, esc(book.title))

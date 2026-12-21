@@ -39,6 +39,7 @@ a{color:var(--pr)}
 .toc header b{font-size:17px;display:block}
 .toc header small{opacity:.85;font-size:13px}
 .toc nav{overflow-y:auto;flex:1;padding:6px 0 30px}
+.toc nav .grp{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mu);padding:16px 16px 6px}
 .toc nav button{display:flex;gap:12px;width:100%;text-align:left;padding:11px 16px;border-left:4px solid transparent;align-items:flex-start}
 .toc nav button .no{min-width:38px;font-size:12px;font-weight:700;color:var(--pr);background:color-mix(in srgb,var(--pr) 12%,transparent);border-radius:6px;padding:3px 0;text-align:center;margin-top:2px}
 .dark .toc nav button .no{color:#fff}
@@ -79,6 +80,9 @@ main{max-width:760px;margin:0 auto;padding:18px 18px 40px}
 .dark .art h1,.dark .art h2{color:#9cc0ff}
 .art .hl{font-weight:600;border-left:4px solid var(--pr);background:color-mix(in srgb,var(--pr) 7%,transparent);padding:10px 14px;border-radius:0 10px 10px 0}
 .art .hl strong{font-weight:700}
+.art .ar{font-family:'Geeza Pro','Noto Naskh Arabic','Amiri','Traditional Arabic','Arabic Typesetting',serif;font-size:1.35em;line-height:2.1;text-align:right;font-weight:400}
+.art p.ar strong{font-weight:600}
+.art li.ar{list-style-position:inside}
 .art ul,.art ol{margin:0 0 .9em 1.3em}
 .art li{margin:.25em 0}
 .art .box{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin:0 0 1em}
@@ -155,13 +159,13 @@ applyPref();
 function lbl(c){return /^\d/.test(c.n)&&!c.s.startsWith('Lampiran')?LABEL+' '+c.n:c.s}
 
 function buildNav(){
-  $('nav').innerHTML=CH.map((c,i)=>`<button data-i="${i}" class="${i===cur?'cur':''}"><b class="no">${c.n}</b><span>${c.t}</span>${st.read[i]?'<b class="rd">✓</b>':''}</button>`).join('');
+  $('nav').innerHTML=CH.map((c,i)=>(c.g&&(!i||CH[i-1].g!==c.g)?`<div class="grp">${c.g}</div>`:'')+`<button data-i="${i}" class="${i===cur?'cur':''}"><b class="no">${c.n}</b><span>${c.t}</span>${st.read[i]?'<b class="rd">✓</b>':''}</button>`).join('');
 }
 function go(i,opts={}){
   if(i<0||i>=CH.length)return;
   cur=i;const c=CH[i];
   $('kNo').textContent=c.s;$('hT').textContent=c.t;$('art').innerHTML=c.h;
-  $('tSub').textContent=c.s+' · '+c.t;
+  $('tSub').textContent=c.g?c.g+' · '+c.s:c.s+' · '+c.t;
   $('dl').href=c.f;
   const pv=CH[i-1],nx=CH[i+1];
   $('bPv').disabled=!pv;$('bNx').disabled=!nx;
