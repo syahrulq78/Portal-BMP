@@ -1,6 +1,6 @@
 // Membuat Portal BMP bisa dibuka tanpa internet setelah pernah dibuka sekali.
 // Naikkan angka VERSION setiap ada perubahan besar agar HP mengambil versi baru.
-const VERSION = 'bmp-v5';
+const VERSION = 'bmp-v6';
 const CORE = [
   './', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',

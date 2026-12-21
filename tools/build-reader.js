@@ -71,6 +71,12 @@ const TARIF2 = [
     ['3', 'Akhlak Salaf kepada Allah', 'akhlak-salaf/PERTEMUAN 3.docx', 0],
     ['4', 'Akhlak Salaf kepada Sesama dan Jalan Mendapatkan Akhlak Mulia', 'akhlak-salaf/PERTEMUAN 4.docx', 0],
   ] },
+  { group: "Iman kepada Qadha' dan Qadar", items: [
+    ['1', 'Pengertian Taqdir dan Urgensi Mengimaninya', 'qadha-qadar/PERTEMUAN 1.docx', 0],
+    ['2', 'Empat Tingkatan Iman kepada Taqdir', 'qadha-qadar/PERTEMUAN 2.docx', 0],
+    ['3', 'Tiga Sikap Manusia terhadap Taqdir', 'qadha-qadar/PERTEMUAN 3.docx', 0],
+    ['4', 'Buah-Buah Iman kepada Taqdir dan Muhasabah Menyeluruh', 'qadha-qadar/PERTEMUAN 4.docx', 0],
+  ] },
 ];
 
 const BOOKS = [
