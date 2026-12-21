@@ -55,6 +55,16 @@ const TARIF2 = [
     ['5', 'Kewajiban Kita terhadap Sunnah', 'as-sunnah/PERTEMUAN 5.docx', 0],
     ['6', "Al-Bid'ah: Lawan As-Sunnah", 'as-sunnah/PERTEMUAN 6.docx', 0],
   ] },
+  { group: 'Al-Ghazw Al-Fikri', items: [
+    ['1', 'Pengantar: Perang yang Tidak Terlihat', 'ghazw-fikri/PERTEMUAN 1.docx', 0],
+    ['2', 'Sebab-sebab Munculnya Al-Ghazw Al-Fikri', 'ghazw-fikri/PERTEMUAN 2.docx', 0],
+    ['3', 'Sasaran dan Target Al-Ghazw Al-Fikri', 'ghazw-fikri/PERTEMUAN 3.docx', 0],
+    ['4', 'Sarana dan Metode (Bagian Pertama)', 'ghazw-fikri/PERTEMUAN 4.docx', 0],
+    ['5', 'Sarana dan Metode (Bagian Kedua)', 'ghazw-fikri/PERTEMUAN 5.docx', 0],
+    ['6', 'Dampak Al-Ghazw Al-Fikri terhadap Umat Islam', 'ghazw-fikri/PERTEMUAN 6.docx', 0],
+    ['7', 'Mengapa Kita Mudah Terpengaruh', 'ghazw-fikri/PERTEMUAN 7.docx', 0],
+    ['8', 'Cara Membentengi Diri dan Muhasabah Menyeluruh', 'ghazw-fikri/PERTEMUAN 8.docx', 0],
+  ] },
 ];
 
 const BOOKS = [
