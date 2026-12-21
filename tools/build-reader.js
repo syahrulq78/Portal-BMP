@@ -46,6 +46,15 @@ const TARIF2 = [
     ['4', 'Pembagian Manusia terhadap Kitab-kitab dan Buah Keimanan', 'Pertemuan 4.docx', 1],
     ['+', "Bacaan Tambahan: Al-Qur'an sebagai Sistem Operasi Final Kehidupan", 'Pertemuan 3-AlQuran_Sistem_Operasi_Final.docx', 3],
   ] },
+  // PERTEMUAN 7.docx tidak dimuat: isinya sama persis dengan PERTEMUAN 6.docx
+  { group: 'As-Sunnah', items: [
+    ['1', 'Pengantar dan Pengertian As-Sunnah', 'as-sunnah/PERTEMUAN 1.docx', 0],
+    ['2', "Kedudukan As-Sunnah: Setara dengan Al-Qur'an", 'as-sunnah/PERTEMUAN 2.docx', 0],
+    ['3', 'Konsekuensi Mengimani Kedudukan Sunnah', 'as-sunnah/PERTEMUAN 3.docx', 0],
+    ['4', 'Keutamaan Menghidupkan Sunnah', 'as-sunnah/PERTEMUAN 4.docx', 0],
+    ['5', 'Kewajiban Kita terhadap Sunnah', 'as-sunnah/PERTEMUAN 5.docx', 0],
+    ['6', "Al-Bid'ah: Lawan As-Sunnah", 'as-sunnah/PERTEMUAN 6.docx', 0],
+  ] },
 ];
 
 const BOOKS = [
