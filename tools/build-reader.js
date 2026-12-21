@@ -77,6 +77,12 @@ const TARIF2 = [
     ['3', 'Tiga Sikap Manusia terhadap Taqdir', 'qadha-qadar/PERTEMUAN 3.docx', 0],
     ['4', 'Buah-Buah Iman kepada Taqdir dan Muhasabah Menyeluruh', 'qadha-qadar/PERTEMUAN 4.docx', 0],
   ] },
+  // Baru 3 dari 8 pertemuan; tambahkan baris berikutnya setelah filenya diupload.
+  { group: 'Iman kepada Hari Akhir', items: [
+    ['1', 'Pengertian Hari Akhir dan Pengantar Tanda-Tanda Kiamat', 'hari-akhir/Halaqah_Iman_Hari_Akhir_Pertemuan1.docx', 0],
+    ['2', 'Tanda-Tanda Kiamat Kecil (Bagian 1)', 'hari-akhir/Halaqah_Iman_Hari_Akhir_Pertemuan2-edit.docx', 0],
+    ['3', 'Tanda-Tanda Kiamat Kecil (Bagian 2)', 'hari-akhir/Halaqah_Iman_Hari_Akhir_Pertemuan3.docx', 0],
+  ] },
 ];
 
 const BOOKS = [
